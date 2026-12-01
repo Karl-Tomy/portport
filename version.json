@@ -1,9 +1,0 @@
-{
-  "version": "7.2.0",
-  "min_version": "5.0.0",
-  "url": "https://karl-tomy.github.io/portport/xpx_7.2.0.zip",
-  "sha256": "e083adb4e6c5f96a8b6ecbc43c7b1f946e012820f5034cf7c95c6c916859ba41",
-  "size": 19360134,
-  "notes": "本次更新：\n1.解决了不同界面大小的图形适配问题，\n2.简化了页面显示。",
-  "force": true
-}
