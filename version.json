@@ -4,6 +4,6 @@
   "url": "https://karl-tomy.github.io/portport/xpx_8.0.1.zip",
   "sha256": "cd054d5af7f3e862c762b5864d5597a2db68971a791d188020f2e67f542f5628",
   "size": 4098137,
-  "notes": "本次更新：优化了播放的流畅性。",
+  "notes": "本次更新：优化了播放视频时的流畅性。",
   "force": true
 }
