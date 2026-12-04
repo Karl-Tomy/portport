@@ -1,9 +1,9 @@
 {
-  "version": "8.0.0",
+  "version": "8.0.1",
   "min_version": "5.0.0",
-  "url": "https://karl-tomy.github.io/portport/xpx_8.0.0.zip",
-  "sha256": "747cf3655166f0f83a9d59f4d8d82a71ae78306248985b7b305aa2c945387219",
-  "size": 4086009,
-  "notes": "本次更新：使用Go语言重写了本应用，优化了页面显示，极大提高了性能，同时减小了应用体积。",
+  "url": "https://karl-tomy.github.io/portport/xpx_8.0.1.zip",
+  "sha256": "cd054d5af7f3e862c762b5864d5597a2db68971a791d188020f2e67f542f5628",
+  "size": 4098137,
+  "notes": "本次更新：优化了播放的流畅性。",
   "force": true
 }
