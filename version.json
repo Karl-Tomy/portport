@@ -1,9 +1,9 @@
 {
-  "version": "8.0.6",
+  "version": "8.0.7",
   "min_version": "5.0.0",
-  "url": "https://karl-tomy.github.io/portport/xpx_8.0.6.zip",
-  "sha256": "83dccb161965f781e4050ccc02a45f83a30ded006a214c396a65adfd540e6b83",
-  "size": 4108536,
+  "url": "https://karl-tomy.github.io/portport/xpx_8.0.7.zip",
+  "sha256": "5d5a29b40939f2cc988afd6072768e49186b3241c860ed3e4b2008560db69daf",
+  "size": 4108654,
   "notes": "优化了界面显示。",
   "force": true
 }
