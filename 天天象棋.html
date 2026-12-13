@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>天天象棋</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 48px 20px 56px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    overflow-x: hidden;
+    font-family: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
+    color: #f0e3c8;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, #4a3320 0%, transparent 70%),
+      radial-gradient(ellipse 70% 50% at 50% 115%, #33241a 0%, transparent 70%),
+      #15100c;
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- 大标题 ---------- */
+  .title {
+    margin: 0;
+    font-size: clamp(34px, 7vw, 58px);
+    font-weight: 800;
+    letter-spacing: .18em;
+    text-indent: .18em;
+    line-height: 1.15;
+    background: linear-gradient(180deg, #fff3d0 0%, #e8bf6a 45%, #a9711f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 4px 20px rgba(232, 191, 106, .25));
+  }
+
+  .subtitle {
+    margin: -10px 0 0;
+    font-size: clamp(13px, 2.4vw, 15px);
+    letter-spacing: .35em;
+    text-indent: .35em;
+    color: #b39a72;
+  }
+
+  /* ---------- 棋盘 ---------- */
+  .board-wrap {
+    width: min(86vw, 405px);
+    filter: drop-shadow(0 26px 50px rgba(0, 0, 0, .6));
+    animation: fadeUp .8s ease backwards;
+  }
+
+  .board { display: block; width: 100%; height: auto; }
+
+  .red   { color: #b02a1e; }
+  .black { color: #232323; }
+
+  .piece {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pop .55s cubic-bezier(.34, 1.56, .64, 1) backwards;
+    transition: transform .2s ease;
+  }
+  .piece:hover { transform: scale(1.07); }
+
+  .piece text {
+    font-family: "KaiTi", "STKaiti", "Kaiti SC", "Noto Serif SC", serif;
+    font-size: 27px;
+    font-weight: 700;
+    text-anchor: middle;
+    fill: currentColor;
+  }
+
+  /* ---------- 跳转按钮 ---------- */
+  .jump-btn {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 15px 46px;
+    font-size: 18px;
+    font-family: inherit;
+    letter-spacing: .14em;
+    text-indent: .14em;
+    color: #3b2408;
+    text-decoration: none;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffe9b0 0%, #e2b356 50%, #c8942f 100%);
+    box-shadow: 0 6px 0 #8a6018, 0 14px 32px rgba(226, 179, 86, .28);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .jump-btn:hover  { transform: translateY(-2px); box-shadow: 0 8px 0 #8a6018, 0 18px 38px rgba(226,179,86,.36); }
+  .jump-btn:active { transform: translateY(4px);  box-shadow: 0 2px 0 #8a6018, 0 8px 18px rgba(226,179,86,.22); }
+
+  .hint { margin: 0; font-size: 13px; letter-spacing: .08em; color: #8d7a5d; }
+
+  @keyframes pop {
+    from { transform: scale(0); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(26px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .board-wrap, .piece { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+  <h1 class="title">天天象棋</h1>
+  <p class="subtitle">楚河汉界 · 一子定乾坤</p>
+
+  <div class="board-wrap">
+    <svg class="board" viewBox="0 0 600 660" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="中国象棋棋盘">
+      <defs>
+        <linearGradient id="woodGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f5e5c4"/>
+          <stop offset="100%" stop-color="#dcbb85"/>
+        </linearGradient>
+
+        <radialGradient id="faceGrad" cx="35%" cy="28%" r="80%">
+          <stop offset="0%" stop-color="#fffdf6"/>
+          <stop offset="50%" stop-color="#f5e6c4"/>
+          <stop offset="100%" stop-color="#ddc190"/>
+        </radialGradient>
+
+        <filter id="pieceShadow" x="-50%" y="-50%" width="200%" height="200%">
+          <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#4a2f14" flood-opacity="0.38"/>
+        </filter>
+
+        <!-- 棋子通用圆盘 -->
+        <g id="disc">
+          <circle r="26" fill="url(#faceGrad)" stroke="currentColor" stroke-width="3" filter="url(#pieceShadow)"/>
+          <circle r="20" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+        </g>
+      </defs>
+
+      <!-- 棋盘底板 -->
+      <rect x="20" y="20" width="560" height="620" rx="22"
+            fill="url(#woodGrad)" stroke="#6b4423" stroke-width="3"/>
+
+      <!-- 棋线 -->
+      <g fill="none" stroke="#6b4423" stroke-width="1.6" stroke-linecap="round">
+        <rect x="60" y="60" width="480" height="540" stroke-width="2.8"/>
+
+        <line x1="60" y1="120" x2="540" y2="120"/>
+        <line x1="60" y1="180" x2="540" y2="180"/>
+        <line x1="60" y1="240" x2="540" y2="240"/>
+        <line x1="60" y1="300" x2="540" y2="300"/>
+        <line x1="60" y1="360" x2="540" y2="360"/>
+        <line x1="60" y1="420" x2="540" y2="420"/>
+        <line x1="60" y1="480" x2="540" y2="480"/>
+        <line x1="60" y1="540" x2="540" y2="540"/>
+
+        <line x1="60"  y1="60" x2="60"  y2="600"/>
+        <line x1="540" y1="60" x2="540" y2="600"/>
+
+        <line x1="120" y1="60" x2="120" y2="300"/>
+        <line x1="120" y1="360" x2="120" y2="600"/>
+        <line x1="180" y1="60" x2="180" y2="300"/>
+        <line x1="180" y1="360" x2="180" y2="600"/>
+        <line x1="240" y1="60" x2="240" y2="300"/>
+        <line x1="240" y1="360" x2="240" y2="600"/>
+        <line x1="300" y1="60" x2="300" y2="300"/>
+        <line x1="300" y1="360" x2="300" y2="600"/>
+        <line x1="360" y1="60" x2="360" y2="300"/>
+        <line x1="360" y1="360" x2="360" y2="600"/>
+        <line x1="420" y1="60" x2="420" y2="300"/>
+        <line x1="420" y1="360" x2="420" y2="600"/>
+        <line x1="480" y1="60" x2="480" y2="300"/>
+        <line x1="480" y1="360" x2="480" y2="600"/>
+
+        <line x1="240" y1="60"  x2="360" y2="180"/>
+        <line x1="360" y1="60"  x2="240" y2="180"/>
+        <line x1="240" y1="480" x2="360" y2="600"/>
+        <line x1="360" y1="480" x2="240" y2="600"/>
+      </g>
+
+      <!-- 楚河汉界 -->
+      <g fill="#6b4423" opacity="0.72" font-family="'KaiTi','STKaiti','Kaiti SC',serif"
+         font-size="26" font-weight="700" letter-spacing="10" text-anchor="middle">
+        <text x="180" y="340">楚河</text>
+        <text x="420" y="340">汉界</text>
+      </g>
+
+      <!-- 黑方棋子 -->
+      <g transform="translate(60,60)" class="black">
+        <g class="piece" style="animation-delay:.05s"><use href="#disc"/><text dy=".36em">车</text></g>
+      </g>
+      <g transform="translate(120,60)" class="black">
+        <g class="piece" style="animation-delay:.10s"><use href="#disc"/><text dy=".36em">马</text></g>
+      </g>
+      <g transform="translate(300,60)" class="black">
+        <g class="piece" style="animation-delay:.15s"><use href="#disc"/><text dy=".36em">将</text></g>
+      </g>
+      <g transform="translate(540,60)" class="black">
+        <g class="piece" style="animation-delay:.20s"><use href="#disc"/><text dy=".36em">车</text></g>
+      </g>
+      <g transform="translate(120,180)" class="black">
+        <g class="piece" style="animation-delay:.25s"><use href="#disc"/><text dy=".36em">炮</text></g>
+      </g>
+      <g transform="translate(300,240)" class="black">
+        <g class="piece" style="animation-delay:.30s"><use href="#disc"/><text dy=".36em">卒</text></g>
+      </g>
+
+      <!-- 红方棋子 -->
+      <g transform="translate(60,600)" class="red">
+        <g class="piece" style="animation-delay:.35s"><use href="#disc"/><text dy=".36em">车</text></g>
+      </g>
+      <g transform="translate(300,420)" class="red">
+        <g class="piece" style="animation-delay:.40s"><use href="#disc"/><text dy=".36em">兵</text></g>
+      </g>
+      <g transform="translate(480,480)" class="red">
+        <g class="piece" style="animation-delay:.45s"><use href="#disc"/><text dy=".36em">炮</text></g>
+      </g>
+      <g transform="translate(480,600)" class="red">
+        <g class="piece" style="animation-delay:.50s"><use href="#disc"/><text dy=".36em">马</text></g>
+      </g>
+      <g transform="translate(300,600)" class="red">
+        <g class="piece" style="animation-delay:.55s"><use href="#disc"/><text dy=".36em">帅</text></g>
+      </g>
+      <g transform="translate(540,600)" class="red">
+        <g class="piece" style="animation-delay:.60s"><use href="#disc"/><text dy=".36em">车</text></g>
+      </g>
+    </svg>
+  </div>
+
+  <!-- ===== 把 href 换成你要跳转的 URL ===== -->
+  <a class="jump-btn" href="https://h5login.qqchess.qq.com/">点击进入</a>
+
+
+</body>
+</html>
