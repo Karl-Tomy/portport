@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hello</title>
+<style>
+  :root {
+    --bg: #050507;
+    --c1: #5b8cff;
+    --c2: #7b5cff;
+    --c3: #ff6b9d;
+    --c4: #38e1c9;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  body {
+    display: grid;
+    place-items: center;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+                 "Helvetica Neue", "PingFang SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    cursor: default;
+  }
+
+  /* ---------- 背景光斑 ---------- */
+  .aurora {
+    position: fixed;
+    inset: -25%;
+    z-index: 0;
+    filter: blur(80px);
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .aurora i {
+    position: absolute;
+    display: block;
+    border-radius: 50%;
+    mix-blend-mode: screen;
+    animation: drift 28s ease-in-out infinite alternate;
+  }
+
+  .aurora i:nth-child(1) {
+    width: 56vmax; height: 56vmax;
+    left: 4%; top: 8%;
+    background: radial-gradient(circle, var(--c1), transparent 65%);
+    animation-duration: 26s;
+  }
+  .aurora i:nth-child(2) {
+    width: 48vmax; height: 48vmax;
+    right: -2%; top: -4%;
+    background: radial-gradient(circle, var(--c3), transparent 65%);
+    animation-duration: 33s;
+    animation-delay: -9s;
+  }
+  .aurora i:nth-child(3) {
+    width: 52vmax; height: 52vmax;
+    left: 22%; bottom: -12%;
+    background: radial-gradient(circle, var(--c2), transparent 65%);
+    animation-duration: 30s;
+    animation-delay: -16s;
+  }
+  .aurora i:nth-child(4) {
+    width: 44vmax; height: 44vmax;
+    right: 8%; bottom: -6%;
+    background: radial-gradient(circle, var(--c4), transparent 65%);
+    animation-duration: 36s;
+    animation-delay: -6s;
+  }
+
+  @keyframes drift {
+    0%   { transform: translate3d(0, 0, 0) scale(1); }
+    50%  { transform: translate3d(6%, -5%, 0) scale(1.14); }
+    100% { transform: translate3d(-6%, 5%, 0) scale(0.92); }
+  }
+
+  /* ---------- 标题 ---------- */
+  .hello {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: baseline;
+    font-size: clamp(84px, 19vw, 260px);
+    font-weight: 700;
+    letter-spacing: -0.055em;
+    line-height: 0.9;
+    user-select: none;
+    will-change: transform;
+  }
+
+  .char {
+    position: relative;
+    display: inline-block;
+    isolation: isolate;
+    animation: enter 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(0.18s + var(--i) * 0.09s);
+  }
+
+  .char .inner {
+    position: relative;
+    display: inline-block;
+    animation: float 7s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.8s);
+  }
+
+  /* 分层叠字 */
+  .char .base,
+  .char .glow,
+  .char .fill,
+  .char .edge,
+  .char .spec {
+    display: block;
+    white-space: pre;
+  }
+
+  .char .base {
+    position: relative;
+    color: transparent;
+    visibility: hidden;
+  }
+
+  .char .glow,
+  .char .fill,
+  .char .edge,
+  .char .spec {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* 1. 彩色光晕 */
+  .char .glow {
+    color: transparent;
+    background: linear-gradient(180deg, var(--c1), var(--c2) 50%, var(--c3));
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: blur(0.12em) saturate(160%);
+    opacity: 0.72;
+    animation: glowPulse 5s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.6s);
+  }
+
+  /* 2. 主填充：玻璃白渐变 */
+  .char .fill {
+    color: transparent;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.98) 0%,
+      rgba(255, 255, 255, 0.86) 38%,
+      rgba(210, 225, 255, 0.62) 66%,
+      rgba(150, 175, 255, 0.45) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: drop-shadow(0 0.02em 0.12em rgba(120, 150, 255, 0.3));
+  }
+
+  /* 3. 边缘高光 */
+  .char .edge {
+    color: transparent;
+    -webkit-text-stroke: 0.01em rgba(255, 255, 255, 0.72);
+    text-shadow: 0 0 0.4em rgba(255, 255, 255, 0.22);
+    mix-blend-mode: screen;
+    opacity: 0.9;
+  }
+
+  /* 4. 镜面高光 */
+  .char .spec {
+    color: transparent;
+    background: linear-gradient(
+      115deg,
+      transparent 38%,
+      rgba(255, 255, 255, 0) 44%,
+      rgba(255, 255, 255, 0.95) 50%,
+      rgba(255, 255, 255, 0) 56%,
+      transparent 62%
+    );
+    background-size: 300% 100%;
+    background-position: calc(var(--mx, 50) * 1%) 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    mix-blend-mode: screen;
+    opacity: 0.82;
+    transition: background-position 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes enter {
+    0% {
+      opacity: 0;
+      filter: blur(22px);
+      transform: translateY(0.32em) scale(0.9);
+    }
+    60% { opacity: 1; }
+    100% {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(-0.03em) rotate(0.4deg); }
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { opacity: 0.55; transform: scale(0.98); }
+    50%      { opacity: 0.9;  transform: scale(1.03); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .char { animation-duration: 0.01s; animation-delay: 0s; }
+    .char .inner,
+    .char .glow,
+    .aurora i { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <h1 class="hello" id="hello" aria-label="Hello"></h1>
+
+  <script>
+    const hello = document.getElementById('hello');
+    const word = 'Hello';
+
+    [...word].forEach((ch, i) => {
+      const char = document.createElement('span');
+      char.className = 'char';
+      char.style.setProperty('--i', i);
+
+      const inner = document.createElement('span');
+      inner.className = 'inner';
+
+      const base = document.createElement('span');
+      base.className = 'base';
+      base.textContent = ch;
+      inner.appendChild(base);
+
+      ['glow', 'fill', 'edge', 'spec'].forEach(name => {
+        const s = document.createElement('span');
+        s.className = name;
+        s.textContent = ch;
+        inner.appendChild(s);
+      });
+
+      char.appendChild(inner);
+      hello.appendChild(char);
+    });
+
+    /* ---------- 指针驱动高光与视差 ---------- */
+    let mx = 50, my = 50;
+    let tx = 50, ty = 50;
+
+    window.addEventListener('pointermove', e => {
+      tx = (e.clientX / window.innerWidth) * 100;
+      ty = (e.clientY / window.innerHeight) * 100;
+    });
+
+    function loop() {
+      mx += (tx - mx) * 0.08;
+      my += (ty - my) * 0.08;
+
+      hello.style.setProperty('--mx', mx.toFixed(2));
+
+      const px = (mx - 50) / 50 * 8;
+      const py = (my - 50) / 50 * 5;
+      hello.style.transform =
+        `translate3d(${(-px).toFixed(2)}px, ${(-py).toFixed(2)}px, 0)`;
+
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    /* ---------- 点击重播 ---------- */
+    document.addEventListener('click', () => {
+      hello.querySelectorAll('.char').forEach(el => {
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
+      });
+    });
+  </script>
+</body>
+</html>
