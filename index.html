@@ -1,140 +1,752 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Hello</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archiver</title>
+<meta name="description" content="在这个信息爆炸的时代，总有值得留住的东西......">
 <style>
   :root {
-    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --bg: #F6F4EF;
+    --surface: #FFFEFB;
+    --ink: #2B2724;
+    --ink-2: #5A534B;
+    --ink-3: #8B8377;
+    --line: #E5DFD4;
+    --accent: #8A6A46;
+
+    --banner-bg: #2B2724;
+    --banner-ink: #F6F4EF;
+    --banner-muted: #D8D0C4;
+    --banner-accent: #D9B98C;
+
+    --serif: "Times New Roman", "SimSun", "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+    --sans: "Times New Roman", "SimSun", "Songti SC", "STSong", "Noto Serif CJK SC", serif;
   }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #191817;
+      --surface: #201F1D;
+      --ink: #E7E2DA;
+      --ink-2: #B5ADA2;
+      --ink-3: #857E74;
+      --line: #2E2C29;
+      --accent: #C09A6E;
 
-  html, body { height: 100%; }
+      --banner-bg: #C09A6E;
+      --banner-ink: #191817;
+      --banner-muted: #3A342D;
+      --banner-accent: #2B2724;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
 
   body {
-    background: #000;
-    color: #f5f5f7;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
-                 "Helvetica Neue", "PingFang SC", sans-serif;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.7;
     -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent); }
+
+  /* ---------- 顶部横幅 ---------- */
+
+  .banner {
+    background: var(--banner-bg);
+    color: var(--banner-ink);
+  }
+
+  .banner-inner {
+    width: min(1240px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 36px 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px 40px;
+    flex-wrap: wrap;
+  }
+
+  .banner-title {
+    font-family: var(--serif);
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .16em;
+    margin: 0 0 12px;
+    color: var(--banner-ink);
+  }
+
+  .banner-sub {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--banner-muted);
+    letter-spacing: .06em;
+  }
+
+  .banner-quote {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.75;
+    letter-spacing: .03em;
+    color: var(--banner-ink);
+    text-align: right;
+    max-width: 420px;
+  }
+
+  /* ---------- 页面 ---------- */
+
+  .page {
+    width: min(1240px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 48px 0 96px;
+  }
+
+  /* ---------- 两栏布局 ---------- */
+
+  .layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 72px;
+    align-items: start;
+  }
+
+  /* ---------- 左栏：个人资料 ---------- */
+
+  .profile {
+    position: sticky;
+    top: 40px;
+  }
+
+  .avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 22px;
+  }
+
+  .name {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    margin: 0 0 8px;
+  }
+
+  .tagline {
+    margin: 0 0 24px;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--ink-3);
+    letter-spacing: .04em;
+  }
+
+  .profile-line {
+    height: 1px;
+    background: var(--line);
+    border: 0;
+    margin: 0 0 22px;
+  }
+
+  .intro {
+    margin: 0 0 26px;
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.85;
+    color: var(--ink-2);
+  }
+
+  .links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .links a {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    text-decoration: none;
+    letter-spacing: .02em;
+    transition: color .18s ease;
+  }
+
+  .links a:hover { color: var(--accent); }
+
+  /* ---------- 右栏：条目流 ---------- */
+
+  .feed { min-width: 0; }
+
+  .search-wrap { margin-bottom: 8px; }
+
+  .search-wrap input {
+    width: 100%;
+    padding: 0 0 11px;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    outline: none;
+    transition: border-color .18s ease;
+  }
+
+  .search-wrap input::placeholder {
+    color: var(--ink-3);
+    font-weight: 700;
+    font-family: var(--serif);
+  }
+
+  .search-wrap input:focus { border-bottom-color: var(--accent); }
+
+  .search-wrap input::-webkit-search-decoration,
+  .search-wrap input::-webkit-search-cancel-button,
+  .search-wrap input::-webkit-search-results-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .entries { margin-top: 8px; }
+
+  /* ---------- 条目结构：图标 + 内容 ---------- */
+
+  .entry {
+    display: flex;
+    gap: 14px;
+    padding: 22px 0;
+  }
+
+  .entry + .entry { border-top: 1px solid var(--line); }
+
+  .entry-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 4px;
+    color: var(--ink-3);
+  }
+
+  .entry-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .entry-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* 日期统一靠右，放在内容下方 */
+  .entry-time {
+    display: block;
+    margin-top: 10px;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--ink-3);
+    letter-spacing: .04em;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* ---------- 文档 ---------- */
+
+  .doc-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: 1.6;
+  }
+
+  .doc-title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .doc-title a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ---------- 笔记 ---------- */
+
+  .note summary {
+    list-style: none;
     cursor: pointer;
   }
 
-  /* 极淡的白色辉光，缓慢呼吸 */
-  .glow {
-    position: fixed;
-    inset: 0;
-    background: radial-gradient(circle at 50% 48%,
-                rgba(255,255,255,.075), rgba(255,255,255,0) 58%);
-    animation: breathe 9s ease-in-out infinite;
-    pointer-events: none;
+  .note summary::-webkit-details-marker { display: none; }
+
+  .note-title {
+    display: block;
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: 1.55;
+    color: var(--ink);
+    transition: color .18s ease;
   }
 
-  @keyframes breathe {
-    0%, 100% { opacity: .55; transform: scale(1); }
-    50%      { opacity: 1;   transform: scale(1.06); }
+  .note summary:hover .note-title { color: var(--accent); }
+
+  .note-excerpt {
+    margin: 7px 0 0;
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.7;
+    color: var(--ink-2);
   }
 
-  .stage {
-    font-size: clamp(56px, 15vw, 220px);
-    font-weight: 600;
-    letter-spacing: -0.045em;
-    line-height: 1;
-    text-shadow: 0 0 90px rgba(255,255,255,.12);
-    user-select: none;
+  .note[open] .note-excerpt { display: none; }
+
+  .note[open] .note-title { margin-bottom: 14px; }
+
+  .note-body {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.95;
+    letter-spacing: .015em;
+    color: var(--ink);
   }
 
-  /* 外层负责入场，内层负责视差，互不干扰 */
-  .letter {
-    display: inline-block;
-    animation: rise 1.25s var(--ease) forwards;
-    animation-delay: calc(.22s + var(--i) * .085s);
+  /* 出处靠右 */
+  .note-source {
+    margin: 12px 0 0;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--ink-3);
+    letter-spacing: .05em;
+    text-align: right;
   }
 
-  .l { display: inline-block; }
+  .note-source::before {
+    content: "——";
+    margin-right: .5em;
+  }
 
-  @keyframes rise {
-    from {
-      opacity: 0;
-      filter: blur(18px);
-      transform: translateY(.28em) scale(.94);
+  /* ---------- 一言 ---------- */
+
+  .yiyan-text {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.85;
+    letter-spacing: .015em;
+    color: var(--ink);
+  }
+
+  /* 出处靠右 */
+  .yiyan-source {
+    margin: 9px 0 0;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--ink-3);
+    letter-spacing: .05em;
+    text-align: right;
+  }
+
+  .yiyan-source::before {
+    content: "——";
+    margin-right: .5em;
+  }
+
+  .empty {
+    margin: 20px 0 0;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--ink-3);
+  }
+
+  .footer {
+    margin-top: 72px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--ink-3);
+    letter-spacing: .04em;
+  }
+
+  /* ---------- 窄屏 ---------- */
+
+  @media (max-width: 920px) {
+    .banner-inner {
+      width: calc(100% - 40px);
+      padding: 30px 0;
+      align-items: flex-start;
     }
-    to {
-      opacity: 1;
-      filter: blur(0);
-      transform: translateY(0) scale(1);
+
+    .banner-title { font-size: 32px; }
+
+    .banner-quote {
+      text-align: left;
+      max-width: none;
     }
+
+    .page {
+      width: calc(100% - 40px);
+      padding: 40px 0 84px;
+    }
+
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 44px;
+    }
+
+    .profile {
+      position: static;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .avatar { margin-bottom: 18px; }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .letter { animation-duration: .01s; animation-delay: 0s; }
-    .glow   { animation: none; }
+  @media (max-width: 620px) {
+    .banner-inner {
+      width: calc(100% - 32px);
+      padding: 26px 0;
+    }
+
+    .banner-title {
+      font-size: 28px;
+      letter-spacing: .12em;
+    }
+
+    .banner-quote { font-size: 16.5px; }
+
+    .page {
+      width: calc(100% - 32px);
+      padding: 32px 0 72px;
+    }
+
+    .name { font-size: 22px; }
+
+    .entry {
+      gap: 12px;
+      padding: 20px 0;
+    }
+
+    .entry-icon {
+      width: 16px;
+      height: 16px;
+      margin-top: 4px;
+    }
+
+    .doc-title { font-size: 16.5px; }
+
+    .note-title { font-size: 16.5px; }
+
+    .note-body {
+      font-size: 16.5px;
+      line-height: 1.9;
+    }
+
+    .yiyan-text { font-size: 16.5px; }
+
+    .footer { margin-top: 56px; }
   }
 </style>
 </head>
 <body>
-  <div class="glow"></div>
-  <h1 class="stage" id="stage" aria-label="Hello"></h1>
 
-  <script>
-    const stage = document.getElementById('stage');
-    const word  = 'Hello';
+<header class="banner">
+  <div class="banner-inner">
+    <div class="banner-brand">
+      <h1 class="banner-title">Archiver</h1>
+      <p class="banner-sub">欢迎你的到来！</p>
+    </div>
+    <p class="banner-quote" id="banner-quote"></p>
+  </div>
+</header>
 
-    // 逐个字母生成，避免 inline-block 之间的空白节点影响字距
-    const letters = [...word].map((ch, i) => {
-      const outer = document.createElement('span');
-      outer.className = 'letter';
-      outer.style.setProperty('--i', i);
+<main class="page">
+  <div class="layout">
 
-      const inner = document.createElement('span');
-      inner.className = 'l';
-      inner.textContent = ch;
+    <aside class="profile">
+      <div class="avatar" id="avatar">K</div>
+      <h1 class="name" id="profile-name">Karl Tomy</h1>
+      <p class="tagline" id="profile-tagline">独立思考，实事求是</p>
+      <hr class="profile-line">
+      <p class="intro" id="profile-intro">
+        这里收录了一些东西，有点杂......
+      </p>
+      <ul class="links" id="profile-links"></ul>
+    </aside>
 
-      outer.appendChild(inner);
-      stage.appendChild(outer);
-      return outer;
-    });
+    <section class="feed" aria-label="条目">
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="搜索…" autocomplete="off" aria-label="搜索">
+      </div>
+      <div class="entries" id="entries"></div>
+    </section>
 
-    const inners = letters.map(el => el.querySelector('.l'));
+  </div>
 
-    /* ---------- 指针视差 ---------- */
-    const target = { x: 0, y: 0 };
-    const cur    = { x: 0, y: 0 };
+  <footer class="footer">你已经到达了页面的底部，这里没有文章了哦~</footer>
+</main>
 
-    window.addEventListener('pointermove', e => {
-      target.x = (e.clientX / window.innerWidth  - 0.5) * 2;
-      target.y = (e.clientY / window.innerHeight - 0.5) * 2;
-    });
+<script>
+(function () {
+  'use strict';
 
-    function tick() {
-      // 低通滤波，让跟随有一点迟滞感
-      cur.x += (target.x - cur.x) * 0.05;
-      cur.y += (target.y - cur.y) * 0.05;
+  const PROFILE = {
+    avatar: 'K',
+    name: 'Karl Tomy',
+    tagline: '独立思考，实事求是',
+    intro: '这里收录了一些东西，有点杂......',
+    links: []
+  };
 
-      inners.forEach((el, i) => {
-        const depth = 0.5 + i * 0.15;          // 每个字母位移幅度略有差异
-        const x = (-cur.x * 12 * depth).toFixed(2);
-        const y = (-cur.y *  9 * depth).toFixed(2);
-        el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      });
-
-      requestAnimationFrame(tick);
+  const PDFS = [
+    {
+      title: '示例文档',
+      url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
+      time: '2025-03-21 14:30'
     }
-    requestAnimationFrame(tick);
+  ];
 
-    /* ---------- 点击重播 ---------- */
-    document.body.addEventListener('click', () => {
-      letters.forEach(el => {
-        el.style.animation = 'none';
-        void el.offsetWidth;   // 强制回流，重置动画
-        el.style.animation = '';
-      });
+  const NOTES = [
+    {
+      title: '我与地坛',
+      desc: '一个人，出生了，这就不再是一个可以辩论的问题…',
+      text: '一个人，出生了，这就不再是一个可以辩论的问题，而只是上帝交给他的一个事实；上帝在交给我们这件事实的时候，已经顺便保证了它的结果，所以死是一件不必急于求成的事，死是一个必然会降临的节日。',
+      source: '史铁生',
+      time: '2025-03-21 14:35'
+    },
+    {
+      title: '秋日',
+      desc: '谁这时没有房屋，就不必建筑；谁这时孤独，就永远孤独。',
+      text: '谁这时没有房屋，就不必建筑；谁这时孤独，就永远孤独。就醒着，读着，写着长信，在林荫道上来回不安地游荡，当着落叶纷飞。',
+      source: '里尔克，冯至 译',
+      time: '2025-03-21 14:40'
+    }
+  ];
+
+  const YIYAN = [
+    {
+      text: '流水它带走光阴的故事改变了两个人，就在那多愁善感而初次等待的青春。',
+      source: '罗大佑《光阴的故事》',
+      time: '2025-03-21 14:45'
+    },
+    {
+      text: '我曾经跨过山和大海，也穿过人山人海。',
+      source: '朴树《平凡之路》',
+      time: '2025-03-21 14:46'
+    },
+    {
+      text: '越过山丘，才发现无人等候。',
+      source: '李宗盛《山丘》',
+      time: '2025-03-21 14:47'
+    },
+    {
+      text: '你来人间一趟，你要看看太阳。',
+      source: '海子',
+      time: '2025-03-21 14:48'
+    }
+  ];
+
+  const $ = function (id) { return document.getElementById(id); };
+
+  const esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
-  </script>
+  };
+
+  const ICON_DOC =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>' +
+      '<path d="M14 3v5h5"/>' +
+    '</svg>';
+
+  const ICON_NOTE =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M6 4h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/>' +
+      '<path d="M9 8h6"/>' +
+      '<path d="M9 12h6"/>' +
+      '<path d="M9 16h4"/>' +
+    '</svg>';
+
+  const ICON_YIYAN =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M9 8c-2 0-3.5 1.5-3.5 3.5S7 15 9 15c2 0 3.5-1.5 3.5-3.5S10.5 8 9 8z"/>' +
+      '<path d="M17 8c-2 0-3.5 1.5-3.5 3.5S15 15 17 15c2 0 3.5-1.5 3.5-3.5S18.5 8 17 8z"/>' +
+    '</svg>';
+
+  function renderBannerQuote() {
+    const el = $('banner-quote');
+    if (!YIYAN.length) {
+      el.textContent = '';
+      return;
+    }
+
+    const short = YIYAN.filter(function (item) {
+      return item.text.length <= 22;
+    });
+    const pool = short.length ? short : YIYAN;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+
+    el.textContent = pick.text;
+    el.title = pick.source || '';
+  }
+
+  function renderProfile() {
+    $('avatar').textContent = PROFILE.avatar;
+    $('profile-name').textContent = PROFILE.name;
+    $('profile-tagline').textContent = PROFILE.tagline;
+    $('profile-intro').textContent = PROFILE.intro;
+
+    const links = $('profile-links');
+    links.innerHTML = (PROFILE.links || []).map(function (item) {
+      return '<li><a href="' + esc(item.href) + '" target="_blank" rel="noopener">' +
+        esc(item.label) + '</a></li>';
+    }).join('');
+  }
+
+  function buildEntries() {
+    const all = [];
+
+    PDFS.forEach(function (doc) {
+      all.push({ kind: 'doc', time: doc.time, data: doc });
+    });
+    NOTES.forEach(function (note) {
+      all.push({ kind: 'note', time: note.time, data: note });
+    });
+    YIYAN.forEach(function (item) {
+      all.push({ kind: 'yiyan', time: item.time, data: item });
+    });
+
+    all.sort(function (a, b) {
+      return String(b.time).localeCompare(String(a.time));
+    });
+
+    return all;
+  }
+
+  const ALL_ENTRIES = buildEntries();
+
+  function matchEntry(entry, q) {
+    if (!q) return true;
+
+    const d = entry.data;
+    let hay;
+
+    if (entry.kind === 'doc') {
+      hay = [d.title].join(' ');
+    } else if (entry.kind === 'note') {
+      hay = [d.title, d.desc, d.text, d.source].join(' ');
+    } else {
+      hay = [d.text, d.source].join(' ');
+    }
+
+    return hay.toLowerCase().indexOf(q) !== -1;
+  }
+
+  function renderEntry(entry) {
+    const d = entry.data;
+    const icon =
+      '<span class="entry-icon">' +
+        (entry.kind === 'doc' ? ICON_DOC : entry.kind === 'note' ? ICON_NOTE : ICON_YIYAN) +
+      '</span>';
+
+    const time =
+      '<time class="entry-time">' + esc(d.time || '') + '</time>';
+
+    if (entry.kind === 'doc') {
+      return '<article class="entry">' + icon +
+        '<div class="entry-content">' +
+          '<h3 class="doc-title">' +
+            '<a href="' + esc(d.url) + '" download>' + esc(d.title) + '</a>' +
+          '</h3>' +
+          time +
+        '</div>' +
+      '</article>';
+    }
+
+    if (entry.kind === 'note') {
+      const excerpt = d.desc
+        ? '<p class="note-excerpt">' + esc(d.desc) + '</p>'
+        : '';
+
+      return '<article class="entry">' + icon +
+        '<div class="entry-content">' +
+          '<details class="note">' +
+            '<summary>' +
+              '<span class="note-title">' + esc(d.title) + '</span>' +
+              excerpt +
+            '</summary>' +
+            '<div class="note-body">' + esc(d.text) + '</div>' +
+            (d.source ? '<p class="note-source">' + esc(d.source) + '</p>' : '') +
+          '</details>' +
+          time +
+        '</div>' +
+      '</article>';
+    }
+
+    return '<article class="entry">' + icon +
+      '<div class="entry-content">' +
+        '<p class="yiyan-text">' + esc(d.text) + '</p>' +
+        (d.source ? '<p class="yiyan-source">' + esc(d.source) + '</p>' : '') +
+        time +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderEntries() {
+    const q = $('search').value.trim().toLowerCase();
+    const list = ALL_ENTRIES.filter(function (entry) {
+      return matchEntry(entry, q);
+    });
+
+    $('entries').innerHTML = list.map(renderEntry).join('') ||
+      '<p class="empty">没有找到内容。</p>';
+  }
+
+  $('search').addEventListener('input', renderEntries);
+
+  renderBannerQuote();
+  renderProfile();
+  renderEntries();
+})();
+</script>
+
 </body>
 </html>
