@@ -265,18 +265,6 @@
     min-width: 0;
   }
 
-  /* 日期统一靠右，放在内容下方 */
-  .entry-time {
-    display: block;
-    margin-top: 10px;
-    font-size: 16.5px;
-    font-weight: 700;
-    color: var(--ink-3);
-    letter-spacing: .04em;
-    text-align: right;
-    white-space: nowrap;
-  }
-
   /* ---------- 文档 ---------- */
 
   .doc-title {
@@ -367,21 +355,6 @@
     line-height: 1.85;
     letter-spacing: .015em;
     color: var(--ink);
-  }
-
-  /* 出处靠右 */
-  .yiyan-source {
-    margin: 9px 0 0;
-    font-size: 16.5px;
-    font-weight: 700;
-    color: var(--ink-3);
-    letter-spacing: .05em;
-    text-align: right;
-  }
-
-  .yiyan-source::before {
-    content: "——";
-    margin-right: .5em;
   }
 
   .empty {
@@ -536,22 +509,22 @@
     {
       title: '[成长|PDF] How To Live Better',
       url: 'https:/karl-tomy.github.io/portport/HowToLiveBetter.pdf',
-      time: '2026-12-30 22:00'
+      order: 10
     },
 	{
       title: '[政治|PDF] 中国社会各阶级分析(2020) (寒流急)',
       url: 'https:/karl-tomy.github.io/portport/中国社会各阶级分析(2020) (寒流急).pdf',
-      time: '2026-12-30 21:30'
+      order: 9
     },
 	{
       title: '[政治|PDF] 特色资本的崛起和中国工人阶级再解放之路 (寒流急)',
       url: 'https:/karl-tomy.github.io/portport/特色资本的崛起和中国工人阶级再解放之路 (寒流急) .pdf',
-      time: '2026-12-30 21:30'
+      order: 8
     },
 	{
       title: '[成长|PDF] 我不得不把才华埋葬在昨天',
       url: 'https:/karl-tomy.github.io/portport/我不得不把才华埋葬在昨天.pdf',
-      time: '2026-12-30 23:16'
+      order: 7
     }
   ];
 
@@ -560,31 +533,34 @@
       title: '我与地坛',
       desc: '一个人，出生了，这就不再是一个可以辩论的问题…',
       text: '一个人，出生了，这就不再是一个可以辩论的问题，而只是上帝交给他的一个事实；上帝在交给我们这件事实的时候，已经顺便保证了它的结果，所以死是一件不必急于求成的事，死是一个必然会降临的节日。',
-      source: '史铁生',
-      time: '2025-03-21 14:35'
+      order: 1
+    },
+    {
+      title: '我不得不把才华埋葬在昨天',
+      desc: '谁这时没有房屋，就不必建筑；谁这时孤独，就永远孤独。',
+      text: '[1] “主 Attention”仅包括 head dim = 512 的 MQA attention，不包括用于选出 top-k 重要的 token 的 indexer，那部分是由其他（水平也非常强的）同事（以及他们的 AI Agent）编写的。',
+      source: 'intlsy 的狗窝',
+      order: 5
     }
   ];
 
   const YIYAN = [
     {
       text: '流水它带走光阴的故事改变了两个人，就在那多愁善感而初次等待的青春。',
-      source: '罗大佑《光阴的故事》',
-      time: '2025-03-21 14:45'
+      order: 3
     },
     {
       text: '我曾经跨过山和大海，也穿过人山人海。',
-      source: '朴树《平凡之路》',
-      time: '2025-03-21 14:46'
+      order: 2
     },
     {
-      text: '窗怕黄昏寒，心寂偏连连。',
-      source: '叶里《南山雪》',
-      time: '2026-12-21 14:30'
+      text: '窗怕黄昏寒，心寂偏连连。	------叶里《南山雪》',
+      order: 6
     },
     {
       text: '梦中清明雨纷纷，梦外胡笳声阵阵。',
       source: '李常超《长安姑娘》',
-      time: '2025-12-21 14:28'
+      order: 4
     }
   ];
 
@@ -633,7 +609,6 @@
     const pick = pool[Math.floor(Math.random() * pool.length)];
 
     el.textContent = pick.text;
-    el.title = pick.source || '';
   }
 
   function renderProfile() {
@@ -653,17 +628,17 @@
     const all = [];
 
     PDFS.forEach(function (doc) {
-      all.push({ kind: 'doc', time: doc.time, data: doc });
+      all.push({ kind: 'doc', order: doc.order, data: doc });
     });
     NOTES.forEach(function (note) {
-      all.push({ kind: 'note', time: note.time, data: note });
+      all.push({ kind: 'note', order: note.order, data: note });
     });
     YIYAN.forEach(function (item) {
-      all.push({ kind: 'yiyan', time: item.time, data: item });
+      all.push({ kind: 'yiyan', order: item.order, data: item });
     });
 
     all.sort(function (a, b) {
-      return String(b.time).localeCompare(String(a.time));
+      return (Number(b.order) || 0) - (Number(a.order) || 0);
     });
 
     return all;
@@ -682,7 +657,7 @@
     } else if (entry.kind === 'note') {
       hay = [d.title, d.desc, d.text, d.source].join(' ');
     } else {
-      hay = [d.text, d.source].join(' ');
+      hay = [d.text].join(' ');
     }
 
     return hay.toLowerCase().indexOf(q) !== -1;
@@ -695,16 +670,12 @@
         (entry.kind === 'doc' ? ICON_DOC : entry.kind === 'note' ? ICON_NOTE : ICON_YIYAN) +
       '</span>';
 
-    const time =
-      '<time class="entry-time">' + esc(d.time || '') + '</time>';
-
     if (entry.kind === 'doc') {
       return '<article class="entry">' + icon +
         '<div class="entry-content">' +
           '<h3 class="doc-title">' +
             '<a href="' + esc(d.url) + '" download>' + esc(d.title) + '</a>' +
           '</h3>' +
-          time +
         '</div>' +
       '</article>';
     }
@@ -724,7 +695,6 @@
             '<div class="note-body">' + esc(d.text) + '</div>' +
             (d.source ? '<p class="note-source">' + esc(d.source) + '</p>' : '') +
           '</details>' +
-          time +
         '</div>' +
       '</article>';
     }
@@ -732,8 +702,6 @@
     return '<article class="entry">' + icon +
       '<div class="entry-content">' +
         '<p class="yiyan-text">' + esc(d.text) + '</p>' +
-        (d.source ? '<p class="yiyan-source">' + esc(d.source) + '</p>' : '') +
-        time +
       '</div>' +
     '</article>';
   }
